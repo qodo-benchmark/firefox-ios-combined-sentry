@@ -328,12 +328,14 @@ extension IntroViewController: OnboardingCardDelegate {
             introViewModel.chosenOptions.insert(.setAsDefaultBrowser)
             introViewModel.updateOnboardingUserActivationEvent()
             registerForNotification()
+            viewModel.telemetryUtility.sendGoToSettingsButtonTappedTelemetry()
             DefaultApplicationHelper().openSettings()
         case .openInstructionsPopup:
             /// Setting default browser card action opens an instruction pop up instead of
             /// setting a default browser action. TBD if the above code even still fires.
             introViewModel.chosenOptions.insert(.setAsDefaultBrowser)
             introViewModel.updateOnboardingUserActivationEvent()
+            registerForNotification()
             presentDefaultBrowserPopup(
                 windowUUID: windowUUID,
                 from: cardName,
@@ -344,6 +346,7 @@ extension IntroViewController: OnboardingCardDelegate {
                 from: cardName,
                 selector: #selector(dismissPrivacyPolicyViewController))
         case .openIosFxSettings:
+            viewModel.telemetryUtility.sendGoToSettingsButtonTappedTelemetry()
             DefaultApplicationHelper().openSettings()
             advance(numberOfPages: 1, from: cardName) {
                 self.showNextPageCompletionForLastCard()

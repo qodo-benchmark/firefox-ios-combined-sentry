@@ -109,16 +109,20 @@ extension OnboardingCardDelegate where Self: OnboardingViewControllerProtocol,
         let instructionsVC = OnboardingInstructionPopupViewController(
             viewModel: popupViewModel,
             windowUUID: windowUUID,
-            buttonTappedFinishFlow: {
-                self.advance(
+            buttonTappedFinishFlow: { [weak self] in
+                self?.advance(
                     numberOfPages: 1,
                     from: name,
                     completionIfLastCard: completionIfLastCard
                 )
+                self?.viewModel.telemetryUtility.sendGoToSettingsButtonTappedTelemetry()
             }
         )
 
         let bottomSheetVC = OnboardingBottomSheetViewController(windowUUID: windowUUID)
+        bottomSheetVC.onDismiss = { [weak self] in
+            self?.viewModel.telemetryUtility.sendDismissButtonTappedTelemetry()
+        }
         bottomSheetVC.configure(
             closeButtonModel: CloseButtonViewModel(
                 a11yLabel: .CloseButtonTitle,
