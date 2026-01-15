@@ -5,32 +5,32 @@
 import XCTest
 @testable import WebEngine
 
+@MainActor
 @available(iOS 16.0, *)
-final class WKUserScriptManagerTests: XCTestCase {
+final class WKUserScriptManagerTests: XCTestCase, @unchecked Sendable {
     func testInitThenAddsUserScripts() async {
-        let subject = await createSubject()
+        let subject = createSubject()
 
-        let userScripts = await subject.compiledUserScripts
+        let userScripts = subject.compiledUserScripts
         XCTAssertEqual(userScripts.count, 8)
     }
 
-    @MainActor
     func testInjectUserScriptThenScriptsAreAddedInWebView() async {
-        let webview = MockWKEngineWebView(frame: .zero,
+        let webView = MockWKEngineWebView(frame: .zero,
                                           configurationProvider: MockWKEngineConfigurationProvider(),
-                                          parameters: DefaultTestDependencies().webviewParameters)!
-        let subject = await createSubject()
+                                          parameters: DefaultTestDependencies().webViewParameters)!
+        let subject = createSubject()
 
-        subject.injectUserScriptsIntoWebView(webview)
-        guard let config = webview.engineConfiguration as? MockWKEngineConfiguration else {
+        subject.injectUserScriptsIntoWebView(webView)
+        guard let config = webView.engineConfiguration as? MockWKEngineConfiguration else {
             XCTFail("Failed to cast webview engine configuration to MockWKEngineConfiguration")
             return
         }
         XCTAssertEqual(config.addUserScriptCalled, 9)
     }
 
-    func createSubject() async -> DefaultUserScriptManager {
-        let subject = await DefaultUserScriptManager(scriptProvider: MockUserScriptProvider())
+    func createSubject() -> DefaultUserScriptManager {
+        let subject = DefaultUserScriptManager(scriptProvider: MockUserScriptProvider())
         trackForMemoryLeaks(subject)
         return subject
     }
