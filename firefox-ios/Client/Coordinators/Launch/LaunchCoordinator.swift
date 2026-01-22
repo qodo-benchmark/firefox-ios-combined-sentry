@@ -268,15 +268,17 @@ final class LaunchCoordinator: BaseCoordinator,
         let flowViewModel = OnboardingFlowViewModel<OnboardingKitCardInfoModel>(
             onboardingCards: onboardingModel.cards,
             skipText: .Onboarding.LaterAction,
-            onActionTap: { @MainActor [weak self] action, cardName, completion in
+            onActionTap: { [weak self] action, cardName, completion in
                 guard let onboardingService = self?.onboardingService else { return }
-                onboardingService.handleAction(
-                    action,
-                    from: cardName,
-                    cards: onboardingModel.cards,
-                    with: activityEventHelper,
-                    completion: completion
-                )
+                Task {
+                    onboardingService.handleAction(
+                        action,
+                        from: cardName,
+                        cards: onboardingModel.cards,
+                        with: activityEventHelper,
+                        completion: completion
+                    )
+                }
             },
             onMultipleChoiceActionTap: { [weak self] action, cardName in
                 guard let onboardingService = self?.onboardingService else { return }
