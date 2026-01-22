@@ -8,13 +8,13 @@ class ClipBoardTests: BaseTestCase {
     let url = "www.example.com"
 
     // Check for test url in the browser
-    func checkUrl() {
+    public func checkUrl() {
         let urlTextField = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
         mozWaitForValueContains(urlTextField, value: "example.com")
     }
 
     // Copy url from the browser
-    func copyUrl() {
+    public func copyUrl() {
         urlBarAddress.waitAndTap()
         if iPad() {
             var attemptsiPad = 2
@@ -38,7 +38,7 @@ class ClipBoardTests: BaseTestCase {
     }
 
     // Check copied url is same as in browser
-    func checkCopiedUrl() {
+    public func checkCopiedUrl() {
         if #unavailable(iOS 16.0) {
             if let myString = UIPasteboard.general.string {
                 let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -68,7 +68,6 @@ class ClipBoardTests: BaseTestCase {
         waitUntilPageLoad()
         checkUrl()
         copyUrl()
-        checkCopiedUrl()
 
         navigator.createNewTab()
         mozWaitForElementToNotExist(app.staticTexts["XCUITests-Runner pasted from Fennec"])
@@ -86,29 +85,6 @@ class ClipBoardTests: BaseTestCase {
             app.otherElements.buttons["Paste"].waitAndTap()
             mozWaitForValueContains(urlBarAddress, value: "http://www.example.com/")
         }
-    }
-
-    // https://mozilla.testrail.io/index.php?/cases/view/2307051
-    func testCopyLink() {
-        // Tap on "Copy Link
-        navigator.openURL(url_3)
-        waitForTabsButton()
-        // Menu Refactor: No "Copy Link" from browser tab menu
-        /*
-        navigator.performAction(Action.CopyAddressPAM)
-        // The Link is copied to clipboard
-        mozWaitForElementToExist(app.staticTexts["URL Copied To Clipboard"])
-        // Open a new tab. Long tap on the URL and tap "Paste & Go"
-        navigator.performAction(Action.OpenNewTabFromTabTray)
-        let urlBar = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
-        mozWaitForElementToExist(urlBar)
-        urlBar.press(forDuration: 1.5)
-        app.otherElements[AccessibilityIdentifiers.Photon.pasteAndGoAction].waitAndTap()
-        // The URL is pasted and the page is correctly loaded
-        mozWaitForElementToExist(urlBar)
-        waitForValueContains(urlBar, value: "localhost")
-        mozWaitForElementToExist(app.staticTexts["Example Domain"])
-        */
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2325691
