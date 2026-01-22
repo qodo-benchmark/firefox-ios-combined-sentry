@@ -7,6 +7,7 @@ import XCTest
 import Common
 import Shared
 
+@MainActor
 class ScreenGraphTest: XCTestCase {
     var navigator: MMNavigator<TestUserState>!
     var app: XCUIApplication!
@@ -30,8 +31,8 @@ class ScreenGraphTest: XCTestCase {
         mozWaitForElementToNotExist(progressIndicator, timeout: 90.0)
     }
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         app = XCUIApplication()
         navigator = createTestGraph(for: self, with: app).navigator()
         app.terminate()
@@ -50,6 +51,7 @@ extension XCTestCase {
     func wait(forElement element: XCUIElement, timeout: TimeInterval) {
         let predicate = NSPredicate(format: "exists == 1")
         expectation(for: predicate, evaluatedWith: element)
+
         waitForExpectations(timeout: timeout)
     }
 }
