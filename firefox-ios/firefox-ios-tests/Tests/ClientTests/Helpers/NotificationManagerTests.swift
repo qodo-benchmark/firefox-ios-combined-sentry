@@ -23,9 +23,9 @@ class NotificationManagerTests: XCTestCase {
     }
 
     func testRequestAuthorization() {
-        notificationManager.requestAuthorization { (granted, error) in
-            XCTAssertTrue(granted)
-            XCTAssertTrue(self.center.requestAuthorizationWasCalled)
+        notificationManager.requestAuthorization { [center] (granted, error) in
+            assert(granted, "Authorization should be granted")
+            assert(center?.requestAuthorizationWasCalled ?? false, "requestAuthorization should be called")
         }
     }
 
