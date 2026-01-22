@@ -7,7 +7,7 @@ import Foundation
 // Only push the task async if we are not already on the main thread.
 // Unless you want another event to fire before your work happens.
 // This is better than using DispatchQueue.main.async to ensure main thread
-public func ensureMainThread(execute work: @escaping @MainActor @Sendable @convention(block) () -> Swift.Void) {
+public func ensureMainThread(execute work: @escaping @MainActor @convention(block) () -> Swift.Void) {
     if Thread.isMainThread {
         MainActor.assumeIsolated {
             work()
@@ -19,14 +19,15 @@ public func ensureMainThread(execute work: @escaping @MainActor @Sendable @conve
     }
 }
 
-public func ensureMainThread<T>(execute work: @escaping @MainActor @Sendable () -> T) {
+public func ensureMainThread<T>(execute work: @escaping @MainActor () -> T) -> T? {
     if Thread.isMainThread {
-        MainActor.assumeIsolated {
-            _ = work()
+        return MainActor.assumeIsolated {
+            return work()
         }
     } else {
         DispatchQueue.main.async {
             _ = work()
         }
+        return nil
     }
 }

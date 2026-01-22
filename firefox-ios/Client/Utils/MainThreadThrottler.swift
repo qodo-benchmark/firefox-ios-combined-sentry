@@ -6,7 +6,7 @@ import Foundation
 import Common
 
 protocol MainThreadThrottlerProtocol {
-    func throttle(completion: @escaping @MainActor @Sendable () -> Void)
+    func throttle(completion: @escaping @MainActor () -> Void)
 }
 
 /// For any work that needs to be delayed, you can wrap it inside a throttler
@@ -22,9 +22,9 @@ class MainThreadThrottler: MainThreadThrottlerProtocol {
     }
 
     // This debounces; the task will not happen unless a duration of delay passes since the function was called
-    func throttle(completion: @escaping @MainActor @Sendable () -> Void) {
-        guard threshold <= 0 || lastExecutionTime.timeIntervalSinceNow < -threshold else { return }
+    func throttle(completion: @escaping @MainActor () -> Void) {
         lastExecutionTime = Date()
+        guard threshold <= 0 || lastExecutionTime.timeIntervalSinceNow < -threshold else { return }
         DispatchQueue.main.async(execute: completion)
     }
 }
